@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Parker's Tracker ⚾</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0F172A;color:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+#app{max-width:480px;margin:0 auto;min-height:100vh}
+
+.header{background:#0F172A;padding:16px 16px 0;border-bottom:1px solid #1E293B;position:sticky;top:0;z-index:50}
+.header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.header-title{font-size:19px;font-weight:800;letter-spacing:-0.5px}
+.header-sub{font-size:10px;color:#64748B;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:2px}
+.phase-pill{border-radius:8px;padding:5px 10px;text-align:center;border:1px solid}
+.phase-pill-weeks{font-size:9px;text-transform:uppercase;letter-spacing:1px}
+.phase-pill-name{font-size:12px;font-weight:700}
+
+.tabs{display:flex;overflow-x:auto;gap:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:55px;background:none;border:none;border-bottom:2px solid transparent;color:#64748B;font-size:11px;padding:9px 2px;text-align:center;white-space:nowrap}
+.tab.on{font-weight:700}
+
+.page{padding:16px;display:none}
+.page.on{display:block}
+
+.lbl{font-size:10px;color:#64748B;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.card{background:#1E293B;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.card-flat{background:#1E293B;border-radius:10px;padding:12px 14px;margin-bottom:7px}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+.stat-val{font-size:26px;font-weight:800;line-height:1;margin:3px 0}
+.stat-sub{font-size:11px;color:#475569}
+
+.inp{width:100%;background:#1E293B;border:1px solid #334155;border-radius:10px;padding:11px 13px;color:#F8FAFC;font-size:15px;outline:none}
+.inp:focus{border-color:#3B82F6}
+textarea.inp{resize:vertical}
+
+.pbtn{width:100%;border-radius:8px;padding:9px 12px;cursor:pointer;text-align:left;background:#1E293B;border:1px solid #334155}
+.pbtn-weeks{font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.pbtn-name{font-size:13px;font-weight:600}
+
+.toggle{border-radius:8px;padding:6px 10px;font-size:11px;font-weight:500;border:1px solid #334155;background:#1E293B;color:#64748B}
+.feel-btn{width:35px;height:35px;border-radius:8px;font-weight:700;font-size:13px;border:1px solid #334155;background:#1E293B;color:#64748B}
+
+.chip{border-radius:6px;padding:3px 8px;display:inline-block;margin:2px}
+.chip-lbl{font-size:8px;text-transform:uppercase;letter-spacing:1px}
+.chip-val{font-size:12px;font-weight:700}
+
+.big-btn{width:100%;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:700;color:#fff;margin-top:8px}
+.sec-btn{width:100%;background:#334155;color:#CBD5E1;border:1px solid #475569;border-radius:10px;padding:12px;font-size:13px;font-weight:600}
+
+.step-row{background:#1E293B;border-radius:10px;margin-bottom:7px;overflow:hidden}
+.step-hdr{width:100%;background:none;border:none;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;text-align:left;color:#F8FAFC}
+.step-num{width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-right:10px}
+.step-body{padding:0 15px 13px;border-top:1px solid #0F172A}
+.step-line{font-size:12px;color:#94A3B8;line-height:1.6;margin-top:4px}
+
+.cp-row{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #0F172A}
+.gap-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #0F172A}
+.sched-row{display:flex;gap:10px;align-items:flex-start;background:#1E293B;border-radius:10px;padding:11px 13px;margin-bottom:6px}
+
+.loc-badge{border-radius:6px;padding:2px 8px;display:inline-flex;gap:4px;align-items:center;font-size:10px;font-weight:600}
+
+.banner{background:#92400E;border-bottom:1px solid #B45309;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.banner-text{font-size:12px;color:#FEF3C7;line-height:1.4;flex:1}
+.banner-btn{background:#F59E0B;color:#1C1917;border:none;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.banner-x{background:none;border:none;color:#FEF3C7;font-size:18px;padding:0 3px}
+
+.toast{border-radius:10px;padding:11px 15px;margin-bottom:14px;font-weight:600;text-align:center}
+.t-ok{background:rgba(16,185,129,.13);border:1px solid #10B981;color:#10B981}
+.t-err{background:rgba(239,68,68,.13);border:1px solid #EF4444;color:#EF4444;font-size:12px}
+
+.field{margin-bottom:15px}
+.field-lbl{display:block;font-size:10px;color:#64748B;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+
+.rest-card{background:#1E293B;border-radius:12px;padding:36px 20px;text-align:center}
+.focus-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #0F172A;font-size:12px;color:#94A3B8;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="banner" class="banner" style="display:none">
+    <div class="banner-text"><strong>⚠️ Backup time!</strong> 7+ days since last export.</div>
+    <button class="banner-btn" id="banner-export-btn">Export</button>
+    <button class="banner-x" id="banner-dismiss">×</button>
+  </div>
+
+  <div class="header">
+    <div class="header-row">
+      <div>
+        <div class="header-sub">Arm Development · 20 Weeks</div>
+        <div class="header-title">⚾ Parker's Tracker</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <div id="sync-badge" style="font-size:10px;font-weight:600;border-radius:6px;padding:3px 8px;transition:all 0.3s"></div>
+        <div class="phase-pill" id="phase-pill">
+        <div class="phase-pill-weeks" id="phase-pill-weeks"></div>
+        <div class="phase-pill-name" id="phase-pill-name"></div>
+      </div>
+      </div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-tab="today">Today</button>
+      <button class="tab" data-tab="program">Program</button>
+      <button class="tab" data-tab="log">Log</button>
+      <button class="tab" data-tab="stats">Stats</button>
+      <button class="tab" data-tab="data">Data</button>
+    </div>
+  </div>
+
+  <div class="page on" id="page-today"></div>
+  <div class="page" id="page-program"></div>
+  <div class="page" id="page-log"></div>
+  <div class="page" id="page-stats"></div>
+  <div class="page" id="page-data"></div>
+</div>
+
+<input type="file" id="import-file" accept=".json" style="display:none">
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+var PHASES = [
+  {id:1,label:"Foundation",  weeks:"Weeks 1–5",  color:"#3B82F6"},
+  {id:2,label:"Expansion",   weeks:"Weeks 6–10", color:"#8B5CF6"},
+  {id:3,label:"Velocity Dev",weeks:"Weeks 11–16",color:"#EF4444"},
+  {id:4,label:"Spring Prep", weeks:"Weeks 17–20",color:"#10B981"},
+];
+
+var SESSION_TYPES = [
+  "Long Toss (Outdoor)","Compression Throws (Cage)","Cage Bullpen",
+  "Outdoor Bullpen","Connection Ball","Flat Ground Mechanics",
+  "Pulldown","Plyo Ball Arm Care","Recovery / J-Bands Only"
+];
+
+var CHECKPOINTS = [
+  {label:"Baseline",week:0},{label:"End Phase 1",week:5},
+  {label:"End Phase 2",week:10},{label:"Mid Phase 3",week:13},
+  {label:"End Phase 3",week:16},{label:"Spring Baseline",week:20}
+];
+
+var DAY_PLANS = {
+  1:{
+    1:{loc:"Cage",label:"Connection Ball + Compression",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"W's, Y's, T's (15 each) · External rotation pulls 2×15 · Arm path pulls 2×15 · Reverse throws 2×12"},
+      {t:"Wrist Weights",d:"Wear during warm-up",info:"2 lb each — pre-activates forearm and wrist"},
+      {t:"Connection Ball Drills",d:"15 min · 3 drills × 15 reps",info:"1. Hip Initiation Drill — walk through wind-up, ball stays connected through hip turn\n2. Stride & Separate — stride, hold 2 sec, then fire\n3. Arm Circle Connects — full arm path, feel where ball wants to pop"},
+      {t:"Compression Throws (Cage)",d:"15–20 throws",info:"Full 70 ft cage. Throw with 150 ft intent. 50% ramp to 80% max. Focus on hip drive initiating arm speed."},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Deceleration emphasis — reverse throws, external rotation holds"},
+    ]},
+    3:{loc:"Outdoor",label:"Long Toss — Stretch Out",dist:"60–120 ft (builds weekly)",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full J-Band routine — W's, Y's, T's, external rotation, arm path, reverse throws"},
+      {t:"Connection Ball (quick)",d:"10 reps",info:"Hip initiation drill only — lock in the pattern before picking up a baseball"},
+      {t:"Long Toss — Stretch Out",d:"20–25 min",info:"Wk 1: 75ft · Wk 2: 90ft · Wk 3: 105ft · Wk 4: 120ft · Wk 5: 120ft solid\nHigh arc throws. Let ball carry. No pulldowns Phase 1. Crow hop at all distances."},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Reverse throws × 12. Decel is the priority."},
+    ]},
+    5:{loc:"Cage",label:"Flat Ground Mechanics",steps:[
+      {t:"J-Band Warm-Up",d:"10 min",info:"Standard routine — no skipping even on short sessions"},
+      {t:"Connection Ball Drills",d:"10 min",info:"All 3 drills × 10 reps. Focus: does ball pop free before front foot lands? That's the disconnect."},
+      {t:"Flat Ground Mechanics",d:"20–25 throws",info:"60–70 ft into back net. Full delivery.\n• Hip turn BEFORE shoulder opens\n• Glove arm pulls firm into chest\n• Stride ~85–90% of height (target: 52 inches)\n• Elbow above shoulder at foot strike"},
+      {t:"Cool-Down",d:"10 min",info:"J-Bands decel + arm circles × 20"},
+    ]},
+    6:{loc:"Outdoor",label:"Long Toss — Distance Day",dist:"Match Wed or push 10–15 ft farther",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full routine"},
+      {t:"Long Toss",d:"20–25 min",info:"Match Wednesday's max or extend 10–15 ft if arm felt great. High arc, crow hop, no pulldowns yet."},
+      {t:"Connection Ball (mid-session)",d:"10 reps after 10 min throwing",info:"Teaches body to hold the pattern when arm is fatigued."},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Decel emphasis"},
+    ]},
+  },
+  2:{
+    1:{loc:"Cage",label:"Connection Ball + High-Intent Cage",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full routine"},
+      {t:"Connection Ball Drills",d:"15 min",info:"All 3 drills × 15 reps. Does ball stay connected through 90% of arm path?"},
+      {t:"High-Intent Compression",d:"20–25 throws",info:"80–90% intent from 70 ft. Feel what max effort actually means. Don't aim — just throw hard."},
+      {t:"Cage Bullpen",d:"10–12 pitches",info:"Only if arm feels 7+/10. Command focus at 75% effort."},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Decel emphasis"},
+    ]},
+    2:{loc:"Rest",label:"Light Recovery",steps:[
+      {t:"J-Bands Only",d:"10 min",info:"Light external rotation work. No throwing."},
+    ]},
+    3:{loc:"Outdoor",label:"Long Toss — Expansion",dist:"135–220 ft (builds weekly)",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full routine"},
+      {t:"Connection Ball",d:"10 reps",info:"Hip initiation drill only — pattern primer"},
+      {t:"Long Toss — Stretch Out",d:"25–30 min",info:"Wk 6: 150ft · Wk 7: 165ft · Wk 8: 180ft · Wk 9: 200ft · Wk 10: 220ft\nCrow-hop required. Video from side and behind once per week."},
+      {t:"Connection Ball (mid-session)",d:"10 reps after 15 min",info:"Diagnostic: if ball pops early at distance, mechanics breaking down."},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Full decel routine"},
+    ]},
+    5:{loc:"Cage",label:"Bullpen — Command Focus",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full routine"},
+      {t:"Flat Ground Warm-Up",d:"10 throws",info:"60 ft, 60% effort — loosen arm before mound work"},
+      {t:"Cage Bullpen",d:"15–18 pitches",info:"75% effort. Hit spots.\n• Hip-shoulder separation\n• Stride toward plate, not open\n• Glove arm active\nPocket Radar: record after pitch 10 (not cold)"},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Decel priority"},
+    ]},
+    6:{loc:"Outdoor",label:"Long Toss — Distance + Intent",dist:"Match Wed or alternate intent",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full routine"},
+      {t:"Long Toss",d:"25–30 min",info:"ODD weeks: push distance\nEVEN weeks: intent day at 75% of current max — throw as hard as possible at that distance"},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Full decel routine"},
+    ]},
+  },
+  3:{
+    1:{loc:"Outdoor",label:"Long Toss + Pulldowns ⚡",dist:"Max distance → pull back",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full routine — non-negotiable before pulldowns"},
+      {t:"Connection Ball",d:"10 reps",info:"If ball pops before front foot lands, do 20 reps before proceeding."},
+      {t:"Long Toss — Stretch Out",d:"20 min",info:"Build to max (200–220 ft). Arm must feel fully open before pulldowns."},
+      {t:"PULLDOWNS",d:"5–7 throws",info:"200→180→160→140→120→90→75→60 ft\nEVERY throw = same effort as 200 ft throw. Only distance changes.\nFinal 60 ft throws should feel EFFORTLESS and explosive.\n⚠️ Arm feel must be 7+ before pulldowns. If 6 or below — long toss only."},
+      {t:"Pocket Radar",d:"3 readings",info:"Gun last 3 pulldown throws at 60 ft. Best reading = crow hop benchmark."},
+      {t:"Cool-Down J-Bands",d:"10–15 min",info:"Extended decel — pulldowns stress the posterior shoulder"},
+    ]},
+    2:{loc:"Rest",label:"Full Rest",steps:[
+      {t:"Rest",d:"Full day off throwing",info:"J-Bands optional (light). No baseball. Sleep 9–10 hours."},
+    ]},
+    3:{loc:"Cage",label:"Plyo Ball + Flat Ground",steps:[
+      {t:"J-Band Warm-Up",d:"10 min",info:"Standard routine"},
+      {t:"Plyo Ball Arm Care",d:"15 min",info:"Wall dribbles (2 lb) — 3×15\nReverse throws (1 lb) — 2×10\nWalking wind-up into wall (2 lb) — 2×10\nStep-behind throws (1 lb) — 2×8\n⚠️ Soft Plyo Balls ONLY."},
+      {t:"Flat Ground Mechanics",d:"15–20 throws",info:"60–70 ft into net. High intent, full delivery."},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Full decel routine"},
+    ]},
+    4:{loc:"Cage",label:"Bullpen — Velocity Focus",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full routine"},
+      {t:"Flat Ground Warm-Up",d:"10 throws",info:"60–70 ft, build to 80% effort"},
+      {t:"Cage Bullpen — Velocity Focus",d:"15–20 pitches",info:"95% effort. Forget location. Just throw hard.\n\"You'll never have command of 95 until you can throw 95 first.\"\nPocket Radar: record every pitch after pitch 10."},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Decel priority — don't skip after high-intent mound work"},
+    ]},
+    5:{loc:"Rest",label:"Light Recovery",steps:[
+      {t:"J-Bands Only",d:"10 min",info:"Light work only. Prepare arm for weekend."},
+    ]},
+    6:{loc:"Outdoor",label:"Outfield Throw Work",dist:"120–150 ft game-speed",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full routine"},
+      {t:"Outfield Throw Work",d:"20–25 min",info:"CF simulation:\n• Drop steps and run-and-gun throws\n• Throws on the run from different body positions\n• Cut-off throw accuracy at 120–150 ft"},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Full decel routine"},
+    ]},
+  },
+  4:{
+    1:{loc:"Cage",label:"Light Long Toss + J-Bands",steps:[
+      {t:"J-Band Warm-Up",d:"10 min",info:"Standard routine"},
+      {t:"Light Long Toss",d:"15 min · max 150 ft",info:"Maintenance only. No pulldowns. No max intent. Keep arm warm and loose."},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Full decel"},
+    ]},
+    3:{loc:"Cage",label:"Game-Speed Bullpen",steps:[
+      {t:"J-Band Warm-Up",d:"10–12 min",info:"Full routine"},
+      {t:"Game-Speed Bullpen",d:"20–25 pitches",info:"Mix command and velocity. Simulate game situations.\nPocket Radar: compare to Phase 3 peak readings."},
+      {t:"Cool-Down J-Bands",d:"10 min",info:"Full decel"},
+    ]},
+    5:{loc:"Outdoor",label:"Live BP or Game",steps:[
+      {t:"J-Band Warm-Up",d:"10 min",info:"Standard routine"},
+      {t:"Live BP or Game",d:"Per coach direction",info:"Apply everything. Trust the program."},
+      {t:"Post-Game J-Bands",d:"10 min",info:"Decel immediately after — especially after games"},
+    ]},
+  },
+};
+
+var PHASE_GOALS = {
+  1:"Build the arm base safely. Establish the connection ball pattern. Long toss to 120 ft. No pulldowns.",
+  2:"Extend arm strength to 200+ ft. Introduce intent-based throwing. Begin video analysis of mechanics.",
+  3:"Pulldowns begin. Plyo ball arm care. Mound integration. Establish new velocity baseline.",
+  4:"Transfer gains to the mound. Game-speed reps. Maintain without overloading during season ramp-up.",
+};
+
+var PHASE_FOCUS = {
+  1:["J-Band routine every session","Connection ball drills 3×/week","High-arc long toss only","No pulldowns","One outdoor stretch-out day minimum"],
+  2:["Extend to 200–220 ft outdoors","Intent training begins Week 7","Video from side + behind weekly","Cage bullpen 1×/week","Connection ball mid-session (fatigue diagnostic)"],
+  3:["Pulldowns 1×/week (arm feel 7+ required)","Plyo ball arm care replaces one cage session","Two bullpens/week (command + velocity)","Outfield throw work Saturdays","Pocket Radar every bullpen"],
+  4:["Reduce volume, maintain intensity","Max long toss 150 ft","Game-speed bullpens only","Post-game J-Bands every outing","Sleep and recovery priority"],
+};
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+var SK        = "parker_v2";
+var GIST_KEY  = "parker_gist_id";
+var TOKEN_KEY = "parker_gh_token";
+var GIST_FILE = "parker-tracker-data.json";
+
+var expandedStep    = null;
+var weekExpandedDay = null;
+var weekExpandedStep= null;
+var phaseView       = 1;
+var currentTab      = "today";
+var importSuccess   = false;
+var importError     = "";
+var formSaved       = false;
+var syncStatus      = "idle";
+var gistId          = null;
+
+function getToken(){ try{ return localStorage.getItem(TOKEN_KEY)||""; }catch(e){return "";} }
+function saveToken(t){ try{ localStorage.setItem(TOKEN_KEY,t); }catch(e){} }
+
+function loadAppData(){
+  try{ var r=localStorage.getItem(SK); return r?JSON.parse(r):{sessions:[],currentPhase:1}; }
+  catch(e){ return {sessions:[],currentPhase:1}; }
+}
+function saveLocal(d){ try{localStorage.setItem(SK,JSON.stringify(d));}catch(e){} }
+function loadGistId(){ try{ return localStorage.getItem(GIST_KEY)||null; }catch(e){return null;} }
+function saveGistId(id){ try{localStorage.setItem(GIST_KEY,id);}catch(e){} }
+
+// Save to Gist — creates on first save, updates after
+function syncToGist(data){
+  var token = getToken();
+  if(!token){ syncStatus="error"; renderSyncBadge(); return; }
+  syncStatus = "saving";
+  renderSyncBadge();
+  var body = { description:"Parker Tracker Data", public:false, files:{} };
+  body.files[GIST_FILE] = { content: JSON.stringify(data, null, 2) };
+  var id = gistId || loadGistId();
+  var url    = id ? "https://api.github.com/gists/"+id : "https://api.github.com/gists";
+  var method = id ? "PATCH" : "POST";
+  fetch(url, {
+    method: method,
+    headers: {
+      "Authorization": "token "+token,
+      "Content-Type":  "application/json",
+      "Accept":        "application/vnd.github.v3+json"
+    },
+    body: JSON.stringify(body)
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(resp){
+    if(resp.id){ gistId=resp.id; saveGistId(resp.id); syncStatus="saved"; }
+    else { syncStatus="error"; }
+    renderSyncBadge();
+    setTimeout(function(){ syncStatus="idle"; renderSyncBadge(); }, 3000);
+  })
+  .catch(function(){
+    syncStatus="error"; renderSyncBadge();
+    setTimeout(function(){ syncStatus="idle"; renderSyncBadge(); }, 4000);
+  });
+}
+
+// Load from Gist on startup
+function loadFromGist(){
+  var token = getToken();
+  var id    = loadGistId();
+  if(!token||!id) return;
+  fetch("https://api.github.com/gists/"+id, {
+    headers:{
+      "Authorization":"token "+token,
+      "Accept":"application/vnd.github.v3+json"
+    }
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(resp){
+    if(resp.files && resp.files[GIST_FILE]){
+      try{
+        var parsed = JSON.parse(resp.files[GIST_FILE].content);
+        if(parsed.sessions){
+          appData = {sessions:parsed.sessions, currentPhase:parsed.currentPhase||1};
+          saveLocal(appData);
+          gistId = id;
+          renderAll();
+        }
+      }catch(e){}
+    }
+  })
+  .catch(function(){});
+}
+
+function saveAppData(d){
+  saveLocal(d);
+  syncToGist(d);
+}
+
+function renderSyncBadge(){
+  var el = document.getElementById("sync-badge");
+  if(!el) return;
+  var map = {
+    idle:   {text:"",                          bg:"transparent", color:"#64748B"},
+    saving: {text:"⏳ Saving…",                bg:"#1E293B",     color:"#64748B"},
+    saved:  {text:"✓ Saved to GitHub",         bg:"#10B98122",   color:"#10B981"},
+    error:  {text:"⚠️ Saved locally (offline)",bg:"#EF444422",   color:"#EF4444"},
+  };
+  var s = map[syncStatus]||map.idle;
+  el.textContent      = s.text;
+  el.style.background = s.bg;
+  el.style.color      = s.color;
+}
+
+function checkBanner(){ return false; }
+
+var appData = loadAppData();
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function ph(id){ return PHASES.find(function(p){return p.id===id;})||PHASES[0]; }
+function curPh(){ return ph(appData.currentPhase); }
+function ac(n){ return n<=3?"#EF4444":n<=6?"#F97316":"#10B981"; }
+function locC(loc){
+  return {Cage:{i:"🏠",c:"#8B5CF6"},Outdoor:{i:"🌤️",c:"#10B981"},Rest:{i:"😴",c:"#64748B"}}[loc]||{i:"",c:"#64748B"};
+}
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+// ── EXPORT / IMPORT ──────────────────────────────────────────────────────────
+function doExport(){
+  var payload = JSON.parse(JSON.stringify(appData));
+  payload.exportedAt = new Date().toISOString();
+  payload.appVersion = "2.1";
+  var blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement("a");
+  a.href   = url;
+  a.download = "parker-tracker-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  try{localStorage.setItem(EK,String(Date.now()));}catch(e){}
+  hideBanner();
+}
+
+function hideBanner(){
+  var b=document.getElementById("banner");
+  if(b) b.style.display="none";
+}
+
+document.getElementById("banner-export-btn").addEventListener("click", doExport);
+document.getElementById("banner-dismiss").addEventListener("click", hideBanner);
+
+document.getElementById("import-file").addEventListener("change", function(){
+  var file = this.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      var p = JSON.parse(e.target.result);
+      if(!p.sessions) throw new Error("bad");
+      appData = {sessions:p.sessions, currentPhase:p.currentPhase||1};
+      saveAppData(appData);
+      try{localStorage.setItem(EK,String(Date.now()));}catch(ex){}
+      importSuccess = true;
+      importError = "";
+      renderAll();
+      setTimeout(function(){importSuccess=false;renderAll();},3000);
+    }catch(ex){
+      importError = "Could not read file. Make sure it's a Parker Tracker export.";
+      renderAll();
+    }
+  };
+  reader.readAsText(file);
+  this.value="";
+});
+
+// ── TABS ─────────────────────────────────────────────────────────────────────
+document.getElementById("tabs").addEventListener("click", function(e){
+  var btn = e.target.closest(".tab");
+  if(!btn) return;
+  currentTab = btn.dataset.tab;
+  expandedStep = null;
+  renderAll();
+});
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function renderAll(){
+  var p = curPh();
+
+  // update header pill
+  var pill = document.getElementById("phase-pill");
+  pill.style.background = p.color+"22";
+  pill.style.borderColor = p.color+"55";
+  document.getElementById("phase-pill-weeks").style.color = p.color;
+  document.getElementById("phase-pill-weeks").textContent = p.weeks;
+  document.getElementById("phase-pill-name").style.color = p.color;
+  document.getElementById("phase-pill-name").textContent = p.label;
+
+  // update tabs
+  document.querySelectorAll(".tab").forEach(function(t){
+    var on = t.dataset.tab===currentTab;
+    t.classList.toggle("on",on);
+    t.style.color = on ? p.color : "#64748B";
+    t.style.borderBottomColor = on ? p.color : "transparent";
+  });
+
+  // banner
+  if(checkBanner()) document.getElementById("banner").style.display="flex";
+
+  // pages
+  document.querySelectorAll(".page").forEach(function(pg){ pg.classList.remove("on"); });
+  var active = document.getElementById("page-"+currentTab);
+  if(active) active.classList.add("on");
+
+  // render content
+  switch(currentTab){
+    case "today":   renderToday();   break;
+    case "program": renderProgram(); break;
+    case "log":     renderLog();     break;
+    case "stats":   renderStats();   break;
+    case "data":    renderData();    break;
+  }
+}
+
+// ── PHASE SELECTOR ───────────────────────────────────────────────────────────
+function phaseSelector(){
+  var html = '<div class="lbl">Current Phase</div><div class="g2" style="margin-bottom:16px">';
+  PHASES.forEach(function(p){
+    var on = appData.currentPhase===p.id;
+    html += '<button class="pbtn" style="background:'+(on?p.color+"22":"#1E293B")+';border-color:'+(on?p.color:"#334155")+'" onclick="setPhase('+p.id+')">'
+      +'<div class="pbtn-weeks" style="color:'+(on?p.color:"#64748B")+'">'+p.weeks+'</div>'
+      +'<div class="pbtn-name" style="color:'+(on?p.color:"#94A3B8")+'">'+p.label+'</div>'
+      +'</button>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function setPhase(id){
+  appData.currentPhase = id;
+  saveAppData(appData);
+  expandedStep = null;
+  renderAll();
+}
+
+// ── TODAY ────────────────────────────────────────────────────────────────────
+function renderToday(){
+  var p   = curPh();
+  var dow = new Date().getDay();
+  var plan = (DAY_PLANS[appData.currentPhase]||{})[dow];
+  var html = phaseSelector();
+
+  if(!plan){
+    html += '<div class="rest-card">'
+      +'<div style="font-size:38px;margin-bottom:10px">😴</div>'
+      +'<div style="font-size:16px;font-weight:700;margin-bottom:8px">Rest Day</div>'
+      +'<div style="font-size:13px;color:#64748B;line-height:1.6">Full recovery today. Sleep 9–10 hours. Stay hydrated. Arm adaptations happen on rest days.</div>'
+      +'</div>';
+    html += weekView(p, dow);
+    document.getElementById("page-today").innerHTML = html;
+    return;
+  }
+
+  var li = locC(plan.loc);
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
+    +'<div><div class="lbl" style="margin-bottom:2px">Today\'s Session</div>'
+    +'<div style="font-size:17px;font-weight:700">'+esc(plan.label)+'</div></div>'
+    +'<div class="loc-badge" style="background:'+li.c+'22;border:1px solid '+li.c+'44;color:'+li.c+'">'+li.i+' '+esc(plan.loc)+'</div>'
+    +'</div>';
+
+  if(plan.dist){
+    html += '<div style="background:#1E293B;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center">'
+      +'<span style="font-size:16px">🎯</span>'
+      +'<div><div style="font-size:10px;color:#64748B;text-transform:uppercase;letter-spacing:1px">Distance Target</div>'
+      +'<div style="font-size:13px;font-weight:600;color:'+p.color+'">'+esc(plan.dist)+'</div></div></div>';
+  }
+
+  html += '<div style="background:#1E293B;border-radius:10px;padding:12px 14px;margin-bottom:14px">'
+    +'<div class="lbl" style="margin-bottom:8px">Arm Feel Check — Before Starting</div>'
+    +'<div style="display:flex;gap:5px;flex-wrap:wrap">';
+  for(var n=1;n<=10;n++){
+    html += '<div style="width:33px;height:33px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:'+ac(n)+'22;border:1px solid '+ac(n)+'55;color:'+ac(n)+'">'+n+'</div>';
+  }
+  html += '</div><div style="font-size:11px;color:#475569;margin-top:8px">🔴 1–3: J-Bands only · 🟡 4–6: Reduce volume 30% · 🟢 7–10: Full session</div></div>';
+
+  html += '<div class="lbl">Session Steps</div>';
+  plan.steps.forEach(function(s,i){
+    var open = expandedStep===i;
+    html += '<div class="step-row">'
+      +'<button class="step-hdr" onclick="toggleStep('+i+')">'
+      +'<div style="display:flex;align-items:center;flex:1">'
+      +'<div class="step-num" style="background:'+p.color+'33;border:1px solid '+p.color+'55;color:'+p.color+'">'+(i+1)+'</div>'
+      +'<div><div style="font-size:13px;font-weight:600">'+esc(s.t)+'</div>'
+      +'<div style="font-size:11px;color:#64748B;margin-top:1px">'+esc(s.d)+'</div></div></div>'
+      +'<span style="color:#475569;font-size:16px">'+(open?"−":"+")+'</span>'
+      +'</button>';
+    if(open){
+      html += '<div class="step-body">';
+      s.info.split("\n").forEach(function(line,j){
+        html += '<div class="step-line" style="margin-top:'+(j===0?10:3)+'px">'+esc(line)+'</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+
+  html += '<button class="big-btn" style="background:'+p.color+'" onclick="goTab(\'log\')">+ Log This Session</button>';
+
+  html += weekView(p, dow);
+  document.getElementById("page-today").innerHTML = html;
+}
+
+function toggleStep(i){
+  expandedStep = expandedStep===i ? null : i;
+  renderToday();
+}
+
+function toggleWeekDay(d){
+  weekExpandedDay = weekExpandedDay===d ? null : d;
+  weekExpandedStep = null;
+  renderToday();
+}
+
+function toggleWeekStep(s){
+  weekExpandedStep = weekExpandedStep===s ? null : s;
+  renderToday();
+}
+
+function weekView(p, todayDow){
+  var days7 = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var html = '<div style="margin-top:20px"><div class="lbl">This Week — Tap Any Day for Full Workout</div>';
+  for(var d=0;d<7;d++){
+    var isToday   = d===todayDow;
+    var isOpen    = weekExpandedDay===d;
+    var dp        = (DAY_PLANS[appData.currentPhase]||{})[d];
+    var li2       = dp ? locC(dp.loc) : null;
+    var borderCol = isToday ? p.color+"66" : isOpen ? "#475569" : "transparent";
+    var bgCol     = isToday ? p.color+"18" : isOpen ? "#1E293B" : "#1E293B";
+
+    html += '<div style="background:'+bgCol+';border:1px solid '+borderCol+';border-radius:10px;margin-bottom:6px;overflow:hidden">';
+
+    // Header row — always tappable if there's a plan
+    html += '<div style="padding:11px 14px;display:flex;gap:10px;align-items:center;'+(dp?"cursor:pointer":"")+'" '+(dp?'onclick="toggleWeekDay('+d+')"':"")+'>'+
+      '<div style="width:38px;flex-shrink:0">'+
+      '<div style="font-size:11px;font-weight:700;color:'+(isToday?p.color:(dp?"#94A3B8":"#334155"))+'">'+days7[d]+'</div>'+
+      (isToday?'<div style="font-size:9px;color:'+p.color+';margin-top:1px">TODAY</div>':"")+'</div>';
+
+    if(dp){
+      html += '<div style="flex:1;min-width:0">'+
+        '<div style="font-size:12px;font-weight:600;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(dp.label)+'</div>'+
+        (dp.dist?'<div style="font-size:10px;color:#64748B;margin-top:1px">🎯 '+esc(dp.dist)+'</div>':"")+'</div>'+
+        '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">'+
+        '<div class="loc-badge" style="background:'+li2.c+'22;border:1px solid '+li2.c+'44;color:'+li2.c+'">'+li2.i+' '+esc(dp.loc)+'</div>'+
+        '<span style="color:#475569;font-size:16px">'+(isOpen?"−":"+")+'</span></div>';
+    } else {
+      html += '<div style="font-size:12px;color:#334155">Rest Day 😴</div>';
+    }
+
+    html += '</div>';
+
+    // Expanded steps
+    if(isOpen && dp){
+      html += '<div style="border-top:1px solid #0F172A;padding:10px 14px 14px">';
+      if(dp.dist){
+        html += '<div style="background:#0F172A;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:center">'+
+          '<span>🎯</span><div style="font-size:12px;font-weight:600;color:'+p.color+'">'+esc(dp.dist)+'</div></div>';
+      }
+      dp.steps.forEach(function(s,si){
+        var stepOpen = weekExpandedStep===d+"-"+si;
+        html += '<div style="background:#0F172A;border-radius:8px;margin-bottom:6px;overflow:hidden">'+
+          '<button style="width:100%;background:none;border:none;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;text-align:left;cursor:pointer" onclick="toggleWeekStep(\''+d+'-'+si+'\')">'+
+          '<div style="display:flex;gap:10px;align-items:center">'+
+          '<div style="width:21px;height:21px;border-radius:50%;background:'+p.color+'33;border:1px solid '+p.color+'55;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:'+p.color+';flex-shrink:0">'+(si+1)+'</div>'+
+          '<div><div style="font-size:12px;font-weight:600;color:#F8FAFC">'+esc(s.t)+'</div>'+
+          '<div style="font-size:10px;color:#64748B;margin-top:1px">'+esc(s.d)+'</div></div></div>'+
+          '<span style="color:#475569;font-size:14px">'+(stepOpen?"−":"+")+'</span></button>';
+        if(stepOpen){
+          html += '<div style="padding:0 12px 10px;border-top:1px solid #1E293B">';
+          s.info.split("\n").forEach(function(line,j){
+            html += '<div style="font-size:11px;color:#94A3B8;line-height:1.6;margin-top:'+(j===0?8:3)+'px">'+esc(line)+'</div>';
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+// ── PROGRAM ──────────────────────────────────────────────────────────────────
+function renderProgram(){
+  var pvPh = ph(phaseView);
+  var plan = DAY_PLANS[phaseView]||{};
+  var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+  var html = '<div class="lbl">Browse All Phases</div><div class="g2" style="margin-bottom:16px">';
+  PHASES.forEach(function(p){
+    var on = phaseView===p.id;
+    html += '<button class="pbtn" style="background:'+(on?p.color+"22":"#1E293B")+';border-color:'+(on?p.color:"#334155")+'" onclick="setPV('+p.id+')">'
+      +'<div class="pbtn-weeks" style="color:'+(on?p.color:"#64748B")+'">'+p.weeks+'</div>'
+      +'<div class="pbtn-name" style="color:'+(on?p.color:"#94A3B8")+'">'+p.label+'</div>'
+      +'</button>';
+  });
+  html += '</div>';
+
+  html += '<div style="background:'+pvPh.color+'18;border:1px solid '+pvPh.color+'33;border-radius:12px;padding:14px 16px;margin-bottom:14px">'
+    +'<div style="font-size:10px;color:'+pvPh.color+';text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">'+pvPh.weeks+' · '+pvPh.label+'</div>'
+    +'<div style="font-size:13px;color:#94A3B8;line-height:1.6">'+esc(PHASE_GOALS[phaseView])+'</div>'
+    +'</div>';
+
+  html += '<div class="lbl">Key Focus</div><div class="card" style="margin-bottom:14px">';
+  var focus = PHASE_FOCUS[phaseView]||[];
+  focus.forEach(function(f,i){
+    html += '<div class="focus-row" style="'+(i===focus.length-1?"border:none":"")+'"><span style="color:'+pvPh.color+';font-size:12px;flex-shrink:0">→</span><span>'+esc(f)+'</span></div>';
+  });
+  html += '</div>';
+
+  html += '<div class="lbl">Weekly Schedule</div>';
+  days.forEach(function(day,dow){
+    var dp = plan[dow];
+    var li = dp ? locC(dp.loc) : null;
+    html += '<div class="sched-row">'
+      +'<div style="width:34px;flex-shrink:0;font-size:11px;font-weight:700;color:'+(dp?pvPh.color:"#334155")+'">'+day+'</div>';
+    if(dp){
+      html += '<div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center">'
+        +'<div style="font-size:13px;font-weight:600">'+esc(dp.label)+'</div>'
+        +'<div class="loc-badge" style="background:'+li.c+'22;border:1px solid '+li.c+'44;color:'+li.c+'">'+li.i+' '+esc(dp.loc)+'</div>'
+        +'</div><div style="font-size:11px;color:#64748B;margin-top:2px">'+dp.steps.length+' steps</div></div>';
+    } else {
+      html += '<div style="font-size:13px;color:#334155">Rest</div>';
+    }
+    html += '</div>';
+  });
+
+  document.getElementById("page-program").innerHTML = html;
+}
+
+function setPV(id){ phaseView=id; renderProgram(); }
+
+// ── LOG ──────────────────────────────────────────────────────────────────────
+var form = {date:today(),phase:1,loc:"Cage",type:SESSION_TYPES[0],dist:"",feel:"",mound:"",crow:"",notes:""};
+function today(){ return new Date().toISOString().slice(0,10); }
+
+function renderLog(){
+  var p = curPh();
+  var gap = (form.mound&&form.crow) ? (parseFloat(form.crow)-parseFloat(form.mound)).toFixed(1) : null;
+  var html = '<div style="font-size:18px;font-weight:700;margin-bottom:14px">Log Session</div>';
+  if(formSaved) html += '<div class="toast t-ok">✓ Session saved!</div>';
+
+  // Date
+  html += '<div class="field"><label class="field-lbl">Date</label>'
+    +'<input class="inp" type="date" id="f-date" value="'+form.date+'"></div>';
+
+  // Phase
+  html += '<div class="field"><label class="field-lbl">Phase</label><div class="g2">';
+  PHASES.forEach(function(ph2){
+    var on=form.phase===ph2.id;
+    html += '<button class="pbtn" style="background:'+(on?ph2.color+"33":"#1E293B")+';border-color:'+(on?ph2.color:"#334155")+'" onclick="setFormPhase('+ph2.id+')">'
+      +'<div style="font-size:9px;color:'+(on?ph2.color:"#64748B")+';text-transform:uppercase;letter-spacing:1px">'+ph2.weeks+'</div>'
+      +'<div style="font-size:12px;font-weight:600;color:'+(on?ph2.color:"#94A3B8")+'">'+ph2.label+'</div></button>';
+  });
+  html += '</div></div>';
+
+  // Location
+  html += '<div class="field"><label class="field-lbl">Location</label><div class="g3">';
+  ["Cage","Outdoor","Rest"].forEach(function(loc){
+    var li=locC(loc); var on=form.loc===loc;
+    html += '<button style="background:'+(on?li.c+"33":"#1E293B")+';border:1px solid '+(on?li.c:"#334155")+';border-radius:8px;padding:9px 4px;cursor:pointer;color:'+(on?li.c:"#64748B")+';font-size:12px;font-weight:600;text-align:center" onclick="setFormLoc(\''+loc+'\')">'
+      +'<div style="font-size:15px">'+li.i+'</div><div>'+loc+'</div></button>';
+  });
+  html += '</div></div>';
+
+  // Session type
+  html += '<div class="field"><label class="field-lbl">Session Type</label><div style="display:flex;flex-wrap:wrap;gap:6px">';
+  SESSION_TYPES.forEach(function(t,i){
+    var on=form.type===t;
+    html += '<button class="toggle" style="background:'+(on?"#8B5CF633":"#1E293B")+';border-color:'+(on?"#8B5CF6":"#334155")+';color:'+(on?"#8B5CF6":"#64748B")+'" onclick="setFormType('+i+')">'+esc(t)+'</button>';
+  });
+  html += '</div></div>';
+
+  // Arm feel
+  html += '<div class="field"><label class="field-lbl">Arm Feel (1–10)</label><div style="display:flex;gap:5px;flex-wrap:wrap">';
+  for(var n=1;n<=10;n++){
+    var on=form.feel==n;
+    html += '<button class="feel-btn" style="background:'+(on?ac(n)+"33":"#1E293B")+';border-color:'+(on?ac(n):"#334155")+';color:'+(on?ac(n):"#64748B")+'" onclick="setFormFeel('+n+')">'+n+'</button>';
+  }
+  html += '</div>';
+  if(form.feel){
+    html += '<div style="font-size:11px;margin-top:6px;color:'+ac(form.feel)+'">'+
+      (form.feel<=3?"🔴 Pull back — J-Bands only":form.feel<=6?"🟡 Reduce volume 30%":"🟢 Full session — arm is ready")+'</div>';
+  }
+  html += '</div>';
+
+  // Numbers
+  html += '<div class="field"><label class="field-lbl">Max Distance (ft)</label><input class="inp" type="number" id="f-dist" placeholder="e.g. 150" value="'+esc(form.dist)+'"></div>';
+  html += '<div class="field"><label class="field-lbl">Mound Velocity (mph)</label><input class="inp" type="number" step="0.1" id="f-mound" placeholder="e.g. 65.0" value="'+esc(form.mound)+'"></div>';
+  html += '<div class="field"><label class="field-lbl">Crow Hop Velocity (mph)</label><input class="inp" type="number" step="0.1" id="f-crow" placeholder="e.g. 71.0" value="'+esc(form.crow)+'">';
+  if(gap) html += '<div style="font-size:12px;color:#64748B;margin-top:5px">Mechanical gap: <span style="color:#F97316;font-weight:600">'+gap+' mph</span></div>';
+  html += '</div>';
+
+  html += '<div class="field"><label class="field-lbl">Notes</label><textarea class="inp" id="f-notes" rows="3" placeholder="Connection ball feel, mechanical cues, checkpoint reading...">'+esc(form.notes)+'</textarea></div>';
+  html += '<button class="big-btn" style="background:'+p.color+'" onclick="saveSession()">Save Session</button>';
+
+  document.getElementById("page-log").innerHTML = html;
+}
+
+function setFormPhase(id){ form.phase=id; renderLog(); }
+function setFormLoc(loc){ form.loc=loc; renderLog(); }
+function setFormType(i){ form.type=SESSION_TYPES[i]; renderLog(); }
+function setFormFeel(n){ form.feel=n; renderLog(); }
+
+function readFormInputs(){
+  var d=document.getElementById("f-date"); if(d) form.date=d.value;
+  var di=document.getElementById("f-dist"); if(di) form.dist=di.value;
+  var m=document.getElementById("f-mound"); if(m) form.mound=m.value;
+  var c=document.getElementById("f-crow"); if(c) form.crow=c.value;
+  var n=document.getElementById("f-notes"); if(n) form.notes=n.value;
+}
+
+function saveSession(){
+  readFormInputs();
+  var entry = {
+    id:Date.now(), date:form.date, phase:form.phase, location:form.loc,
+    sessionType:form.type, maxDistance:form.dist, armFeel:form.feel,
+    moundVelo:form.mound, crowHopVelo:form.crow, notes:form.notes
+  };
+  appData.sessions = [entry].concat(appData.sessions);
+  saveAppData(appData);
+  try{ if(!localStorage.getItem(EK)) localStorage.setItem(EK,String(Date.now())); }catch(e){}
+  form = {date:today(),phase:form.phase,loc:"Cage",type:SESSION_TYPES[0],dist:"",feel:"",mound:"",crow:"",notes:""};
+  formSaved = true;
+  renderLog();
+  setTimeout(function(){formSaved=false;currentTab="stats";renderAll();},1200);
+}
+
+// ── STATS ────────────────────────────────────────────────────────────────────
+function renderStats(){
+  var sessions = appData.sessions||[];
+  var mS = sessions.filter(function(s){return s.moundVelo;});
+  var latest = mS.length ? mS[0].moundVelo : null;
+  var base   = mS.length ? mS[mS.length-1].moundVelo : null;
+  var gain   = (latest&&base&&latest!=base) ? (parseFloat(latest)-parseFloat(base)).toFixed(1) : null;
+  var latCrow= sessions.find(function(s){return s.crowHopVelo;})||null;
+  var feels  = sessions.filter(function(s){return s.armFeel;});
+  var avgF   = feels.length ? (feels.reduce(function(a,s){return a+Number(s.armFeel);},0)/feels.length).toFixed(1) : null;
+
+  var html = '<div class="lbl">Key Numbers</div><div class="g2" style="margin-bottom:18px">';
+  [{label:"Mound Velo",val:latest?latest+" mph":"—",sub:gain?(gain>0?"+":"")+gain+" mph vs baseline":"No readings yet",c:"#EF4444"},
+   {label:"Crow Hop",val:latCrow?latCrow.crowHopVelo+" mph":"—",sub:"Latest reading",c:"#F97316"},
+   {label:"Sessions",val:sessions.length,sub:"Total logged",c:"#3B82F6"},
+   {label:"Avg Feel",val:avgF||"—",sub:"Out of 10",c:"#10B981"},
+  ].forEach(function(s){
+    html += '<div class="card" style="padding:13px 15px">'
+      +'<div style="font-size:10px;color:#64748B;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">'+s.label+'</div>'
+      +'<div style="font-size:25px;font-weight:800;color:'+s.c+';line-height:1">'+s.val+'</div>'
+      +'<div style="font-size:11px;color:#475569;margin-top:3px">'+s.sub+'</div>'
+      +'</div>';
+  });
+  html += '</div>';
+
+  // Checkpoints
+  html += '<div class="lbl">Velocity Checkpoints</div><div class="card" style="padding:0;overflow:hidden;margin-bottom:18px">';
+  CHECKPOINTS.forEach(function(cp,i){
+    var m = sessions.find(function(s){return s.notes&&s.notes.toLowerCase().indexOf(cp.label.toLowerCase())>=0&&s.moundVelo;});
+    html += '<div class="cp-row"'+(i===CHECKPOINTS.length-1?' style="border-bottom:none"':'')+'>'+
+      '<div><div style="font-size:13px;font-weight:500;color:#CBD5E1">'+cp.label+'</div>'+
+      '<div style="font-size:11px;color:#475569">Week '+cp.week+'</div></div>'+
+      '<div style="font-size:15px;font-weight:700;color:'+(m?"#10B981":"#334155")+'">'+(m?m.moundVelo+" mph":"—")+'</div></div>';
+  });
+  html += '</div>';
+
+  // Chart
+  var cs = mS.slice().reverse();
+  if(cs.length>=2){
+    var nums = cs.map(function(s){return parseFloat(s.moundVelo);});
+    var cMin = Math.max(0,Math.min.apply(null,nums)-3);
+    var cMax = Math.max.apply(null,nums)+5;
+    var pts = cs.map(function(s,i){
+      var x=36+(i/(cs.length-1))*306;
+      var y=140-((parseFloat(s.moundVelo)-cMin)/(cMax-cMin))*120;
+      return x+","+y;
+    }).join(" ");
+    var grid="";
+    [0,33,66,100].forEach(function(pct){
+      var y=140-(pct/100)*120, v=cMin+(pct/100)*(cMax-cMin);
+      grid+='<line x1="28" y1="'+y+'" x2="350" y2="'+y+'" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>'
+           +'<text x="24" y="'+(y+4)+'" fill="#475569" font-size="9" text-anchor="end">'+Math.round(v)+'</text>';
+    });
+    var dots="";
+    cs.forEach(function(s,i){
+      var x=36+(i/Math.max(cs.length-1,1))*306;
+      var y=140-((parseFloat(s.moundVelo)-cMin)/(cMax-cMin))*120;
+      dots+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="#3B82F6"/>'
+           +'<text x="'+x+'" y="'+(y-8)+'" fill="#CBD5E1" font-size="9" text-anchor="middle">'+s.moundVelo+'</text>'
+           +'<text x="'+x+'" y="155" fill="#475569" font-size="8" text-anchor="middle">'+String(s.date||"").slice(5)+'</text>';
+    });
+    html += '<div class="lbl">Velocity Chart</div>'
+      +'<div style="background:#1E293B;border-radius:12px;padding:14px;margin-bottom:18px">'
+      +'<svg viewBox="0 0 360 160" style="width:100%;overflow:visible">'+grid
+      +'<polyline points="'+pts+'" fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linejoin="round"/>'+dots+'</svg></div>';
+  }
+
+  // Gap
+  var gs = sessions.filter(function(s){return s.moundVelo&&s.crowHopVelo;});
+  if(gs.length){
+    html += '<div class="lbl">Mechanical Gap Analysis</div><div class="card" style="margin-bottom:18px">'
+      +'<div style="font-size:12px;color:#64748B;margin-bottom:10px">Gap = crow hop minus mound. Narrows as mechanics improve.</div>';
+    gs.slice(0,6).forEach(function(s){
+      var g=(parseFloat(s.crowHopVelo)-parseFloat(s.moundVelo)).toFixed(1);
+      var gn=parseFloat(g);
+      html += '<div class="gap-row">'
+        +'<div style="font-size:11px;color:#64748B">'+esc(s.date)+'</div>'
+        +'<div style="display:flex;gap:8px;align-items:center">'
+        +'<span style="font-size:12px;color:#3B82F6">'+s.moundVelo+'</span>'
+        +'<span style="font-size:10px;color:#334155">→</span>'
+        +'<span style="font-size:12px;color:#F97316">'+s.crowHopVelo+'</span>'
+        +'<span style="font-size:12px;font-weight:700;color:'+(gn>6?"#EF4444":"#10B981")+'">(+'+g+')</span>'
+        +'</div></div>';
+    });
+    html += '</div>';
+  }
+
+  // Recent sessions
+  html += '<div class="lbl">Recent Sessions</div>';
+  if(!sessions.length){
+    html += '<div class="card" style="text-align:center;padding:28px;color:#475569"><div style="font-size:26px;margin-bottom:8px">⚾</div><div>No sessions yet. Tap Log to start!</div></div>';
+  } else {
+    sessions.slice(0,10).forEach(function(s){
+      html += buildSessionCard(s);
+    });
+  }
+
+  document.getElementById("page-stats").innerHTML = html;
+}
+
+function buildSessionCard(s){
+  var p2 = ph(s.phase)||PHASES[0];
+  var a  = ac(s.armFeel);
+  var gap2 = (s.moundVelo&&s.crowHopVelo) ? (parseFloat(s.crowHopVelo)-parseFloat(s.moundVelo)).toFixed(1) : null;
+  var chips="";
+  if(s.maxDistance) chips+='<div class="chip" style="background:#8B5CF618;border:1px solid #8B5CF633"><div class="chip-lbl" style="color:#8B5CF6">Dist</div><div class="chip-val" style="color:#8B5CF6">'+esc(s.maxDistance)+'ft</div></div>';
+  if(s.armFeel)     chips+='<div class="chip" style="background:'+a+'18;border:1px solid '+a+'33"><div class="chip-lbl" style="color:'+a+'">Feel</div><div class="chip-val" style="color:'+a+'">'+s.armFeel+'/10</div></div>';
+  if(s.moundVelo)   chips+='<div class="chip" style="background:#3B82F618;border:1px solid #3B82F633"><div class="chip-lbl" style="color:#3B82F6">Mound</div><div class="chip-val" style="color:#3B82F6">'+esc(s.moundVelo)+'</div></div>';
+  if(s.crowHopVelo) chips+='<div class="chip" style="background:#F9731618;border:1px solid #F9731633"><div class="chip-lbl" style="color:#F97316">Crow</div><div class="chip-val" style="color:#F97316">'+esc(s.crowHopVelo)+'</div></div>';
+  if(gap2){var gn2=parseFloat(gap2);chips+='<div class="chip" style="background:'+(gn2>6?"#EF444418":"#10B98118")+';border:1px solid '+(gn2>6?"#EF444433":"#10B98133")+'"><div class="chip-lbl" style="color:'+(gn2>6?"#EF4444":"#10B981")+'">Gap</div><div class="chip-val" style="color:'+(gn2>6?"#EF4444":"#10B981")+'">+'+gap2+'</div></div>';}
+
+  return '<div class="card" style="margin-bottom:8px">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px">'
+    +'<div><div style="font-size:13px;font-weight:600">'+esc(s.sessionType||"")+'</div>'
+    +'<div style="font-size:11px;color:#475569;margin-top:1px">'+esc(s.date||"")+' · <span style="color:'+p2.color+'">'+p2.label+'</span>'+(s.location?' · '+esc(s.location):'')+'</div></div>'
+    +'<button onclick="delSession('+s.id+')" style="background:none;border:none;color:#475569;font-size:18px;cursor:pointer;padding:0 3px">×</button>'
+    +'</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:4px">'+chips+'</div>'
+    +(s.notes?'<div style="margin-top:8px;font-size:12px;color:#64748B;line-height:1.5">'+esc(s.notes)+'</div>':"")
+    +'</div>';
+}
+
+function delSession(id){
+  appData.sessions = appData.sessions.filter(function(s){return s.id!==id;});
+  saveAppData(appData);
+  renderStats();
+}
+
+// ── DATA ─────────────────────────────────────────────────────────────────────
+function renderData(){
+  var cnt   = (appData.sessions||[]).length;
+  var id    = gistId || loadGistId();
+  var token = getToken();
+  var html  = '<div style="font-size:18px;font-weight:700;margin-bottom:4px">Data &amp; Sync</div>'
+    +'<div style="font-size:12px;color:#64748B;margin-bottom:18px;line-height:1.6">Sessions auto-save to a private GitHub Gist every time you log.</div>';
+  if(importSuccess) html += '<div class="toast t-ok">✓ Data restored successfully!</div>';
+  if(importError)   html += '<div class="toast t-err">⚠️ '+esc(importError)+'</div>';
+
+  // Token setup
+  html += '<div class="card" style="margin-bottom:12px">'
+    +'<div style="font-size:14px;font-weight:700;margin-bottom:4px">🔑 GitHub Token</div>'
+    +'<div style="font-size:12px;color:#64748B;margin-bottom:10px;line-height:1.5">'+(token?"Token saved. Sync is active.":"Paste your GitHub token (gist scope) to enable auto-sync.")+'</div>'
+    +'<input class="inp" type="password" id="token-input" placeholder="ghp_..." value="'+esc(token)+'" style="margin-bottom:8px">'
+    +'<button class="big-btn" style="background:#3B82F6;margin-top:0" onclick="saveTokenFromInput()">Save Token</button>'
+    +'</div>';
+
+  // Sync status
+  html += '<div class="card" style="margin-bottom:12px">'
+    +'<div style="font-size:14px;font-weight:700;margin-bottom:10px">☁️ Sync Status</div>'
+    +'<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:#94A3B8">Status</span><span style="font-size:12px;font-weight:600;color:'+(token?"#10B981":"#EF4444")+'">'+(token?"Active":"No token set")+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:#94A3B8">Gist ID</span><span style="font-size:11px;color:#64748B;font-family:monospace">'+(id?id.slice(0,16)+"…":"Not yet created")+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:#94A3B8">Sessions</span><span style="font-size:12px;font-weight:600">'+cnt+'</span></div>'
+    +(token?'<button class="big-btn" style="background:#475569;margin-top:14px" onclick="syncToGist(appData)">Sync Now</button>':"")
+    +'</div>';
+
+  // Manual export
+  html += '<div class="card" style="margin-bottom:12px">'
+    +'<div style="font-size:14px;font-weight:700;margin-bottom:4px">📤 Manual Export</div>'
+    +'<div style="font-size:12px;color:#64748B;margin-bottom:12px;line-height:1.5">Download a local JSON backup as an extra safety net.</div>'
+    +'<button class="big-btn" style="background:#334155;margin-top:0" onclick="doExport()">Download JSON Backup</button>'
+    +'</div>';
+
+  // Import/restore
+  html += '<div class="card">'
+    +'<div style="font-size:14px;font-weight:700;margin-bottom:4px">📥 Restore from File</div>'
+    +'<div style="font-size:12px;color:#64748B;margin-bottom:12px;line-height:1.5">Restore from a local backup. <span style="color:#EF4444;font-weight:600">Overwrites current data.</span></div>'
+    +'<button class="sec-btn" onclick="document.getElementById(\'import-file\').click()">Choose Backup File</button>'
+    +'</div>';
+
+  document.getElementById("page-data").innerHTML = html;
+}
+
+function saveTokenFromInput(){
+  var t = (document.getElementById("token-input")||{}).value||"";
+  if(!t.trim()){ return; }
+  saveToken(t.trim());
+  syncToGist(appData);
+  renderData();
+}
+
+// ── NAV HELPERS ──────────────────────────────────────────────────────────────
+function goTab(t){ currentTab=t; renderAll(); }
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────
+gistId = loadGistId();
+renderAll();
+loadFromGist(); // pull latest from Gist in background, re-renders when done
+</script>
+</body>
+</html>
